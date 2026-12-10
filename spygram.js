@@ -10,6 +10,7 @@
    */
   const VERSION = '1.2';
   const AUTOR = 'Panditax727';
+  const MOBILE = !!window.__SPYGRAM_MOBILE__;
   if (!/(^|\.)instagram\.com$/.test(location.hostname)) { alert('Abre https://www.instagram.com, inicia sesión y vuelve a ejecutar el script.'); return; }
   if (window.__spygram) { window.__spygram.host.style.display = ''; return; }
 
@@ -50,7 +51,7 @@
   const root = host.attachShadow({ mode: 'open' });
   root.append(h('style', {}, `
     :host{all:initial}
-    .p{pointer-events:auto;position:fixed;top:12px;right:12px;bottom:12px;width:min(460px,calc(100vw - 24px));background:#17131a;color:#f3ecef;border:1px solid #3a2f36;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+    .p{pointer-events:auto;position:fixed;top:${MOBILE ? '0' : '12px'};right:${MOBILE ? '0' : '12px'};bottom:${MOBILE ? '0' : '12px'};width:${MOBILE ? '100vw' : 'min(460px,calc(100vw - 24px))'};background:#17131a;color:#f3ecef;border:${MOBILE ? '0' : '1px solid #3a2f36'};border-radius:${MOBILE ? '0' : '16px'};box-shadow:${MOBILE ? 'none' : '0 20px 60px rgba(0,0,0,.5)'};display:flex;flex-direction:column;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
     header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #3a2f36}
     h1{font-size:16px;margin:0;font-weight:800}
     h1 span{color:#ff6a98}
@@ -96,6 +97,9 @@
 
   const logBox = h('div', { class: 'log' });
   const log = msg => { const t = new Date().toLocaleTimeString('es-ES'); logBox.append(h('div', {}, `[${t}] ${msg}`)); logBox.scrollTop = 1e9; };
+  const linkProps = url => MOBILE
+    ? { href: url, on: { click: e => { e.preventDefault(); window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'open-url', url: new URL(url, location.origin).href })); } } }
+    : { href: url, target: '_blank', rel: 'noopener' };
 
   const tabsBox = h('div', { class: 'tabs' });
   const listBox = h('div', { class: 'list' }, h('div', { class: 'empty' }, 'Pulsa «Escanear» para empezar. Puede tardar unos minutos si sigues a muchas cuentas.'));
@@ -114,8 +118,10 @@
 
   const panel = h('div', { class: 'p' },
     h('header', {}, h('h1', {}, 'Spy', h('span', {}, 'gram'), h('span', { class: 'by' }, 'v' + VERSION + ' · por ' + AUTOR)),
-      h('div', { class: 'row' }, h('button', { on: { click: () => { host.style.display = 'none'; } } }, 'Ocultar'),
-        h('button', { on: { click: () => { host.remove(); delete window.__spygram; } } }, 'Cerrar'))),
+      MOBILE
+        ? h('button', { on: { click: () => window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'logout' })) } }, 'Cerrar sesión')
+        : h('div', { class: 'row' }, h('button', { on: { click: () => { host.style.display = 'none'; } } }, 'Ocultar'),
+          h('button', { on: { click: () => { host.remove(); delete window.__spygram; } } }, 'Cerrar'))),
     h('div', { class: 'sec' }, h('div', { class: 'row' }, scanBtn, stopBtn), tabsBox),
     h('div', { class: 'sec' }, h('div', { class: 'row' }, search),
       h('div', { class: 'row' }, h('label', {}, cbVer, 'Ocultar verificados'), h('label', {}, cbWl, 'Ocultar lista blanca'))),
@@ -127,11 +133,15 @@
       h('div', { class: 'warn' }, 'Consejo: no pases de 100–150 al día. Si Instagram muestra un aviso, para y espera 24–48 h.')),
     logBox,
     h('div', { class: 'firma' },
-      h('span', {}, '© 2026 ', h('a', { href: 'https://github.com/' + AUTOR, target: '_blank', rel: 'noopener' }, AUTOR), '. Todos los derechos reservados.'),
+      h('span', {}, '© 2026 ', h('a', linkProps('https://github.com/' + AUTOR), AUTOR), '. Todos los derechos reservados.'),
       h('span', {}, 'Spygram v' + VERSION)));
   root.append(panel);
   document.body.append(host);
   window.__spygram = { host };
+  if (MOBILE) {
+    [...document.body.children].forEach(el => { if (el !== host) el.style.display = 'none'; });
+    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'spygram-ready' }));
+  }
 
   /* ---------- API ---------- */
   async function api(url, opts = {}) {
@@ -246,7 +256,7 @@
         canSelect ? cb : h('span'),
         avatar(u),
         h('div', { class: 'u' },
-          h('a', { href: `/${u.username}/`, target: '_blank', rel: 'noopener' }, '@' + u.username),
+          h('a', linkProps(`/${u.username}/`), '@' + u.username),
           u.verified ? h('span', { class: 'b v' }, 'verificado') : null,
           u.private ? h('span', { class: 'b' }, 'privada') : null,
           S.whitelist.has(u.username) ? h('span', { class: 'b w' }, 'lista blanca') : null,
