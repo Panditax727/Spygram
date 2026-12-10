@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/state/authStore';
+import { useUpdateStore } from '@/state/updateStore';
 import { LoginScreen } from '@/screens/LoginScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { ListsScreen } from '@/screens/ListsScreen';
@@ -28,6 +29,7 @@ const TAB_ICONS: Record<string, [IoniconName, IoniconName]> = {
 function MainTabs() {
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, 6);
+  const updateReady = useUpdateStore((s) => !!s.info && s.status !== 'uptodate');
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -62,7 +64,14 @@ function MainTabs() {
       <Tabs.Screen name="Listas" component={ListsScreen} />
       <Tabs.Screen name="Incógnito" component={IncognitoScreen} />
       <Tabs.Screen name="Historial" component={HistoryScreen} />
-      <Tabs.Screen name="Ajustes" component={SettingsScreen} />
+      <Tabs.Screen
+        name="Ajustes"
+        component={SettingsScreen}
+        options={{
+          tabBarBadge: updateReady ? '' : undefined,
+          tabBarBadgeStyle: { backgroundColor: palette.accent, minWidth: 10, maxHeight: 10, borderRadius: 5, top: 4 },
+        }}
+      />
     </Tabs.Navigator>
   );
 }
