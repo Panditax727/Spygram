@@ -25,6 +25,21 @@ El workflow ([`.github/workflows/release-apk.yml`](../.github/workflows/release-
 
 Usa siempre un número mayor que el anterior (`1.0.1`, `1.1.0`, `2.0.0`…); si no, Android no deja actualizar.
 
+## Actualizaciones dentro de la app
+
+Cada vez que se abre, Spygram consulta la última release de este repositorio en GitHub
+(`/releases/latest`). Si su versión es mayor que la instalada, muestra un aviso con las novedades y el
+botón **Actualizar ahora**, que descarga el APK y abre el instalador de Android. También se puede buscar a
+mano en **Ajustes → Buscar actualizaciones**.
+
+- **Novedades:** salen de los títulos de los pull requests incluidos en la release, así que conviene ponerles
+  títulos claros para quien usa la app.
+- **Primera vez:** Android pide permitir «Instalar apps desconocidas» para Spygram.
+- **«Más tarde»:** no vuelve a avisar de esa versión, pero sí de la siguiente.
+- **Seguridad:** solo se aceptan APK publicados en este repositorio, y Android solo instala la actualización
+  si está firmada con la misma clave que la app instalada.
+- Las releases marcadas como *pre-release* o borrador no se ofrecen.
+
 ## Clave de firma (hazlo una vez)
 
 Android solo instala una actualización si está firmada con la **misma clave** que la versión instalada.
