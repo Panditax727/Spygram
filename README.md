@@ -56,6 +56,36 @@ Funciona en Chrome, Edge, Brave y Firefox.
 > [!TIP]
 > En Chrome, Brave y Edge puedes guardarlo como *Snippet* (DevTools → Sources → Snippets) y ejecutarlo con `Ctrl + Enter` cada vez que quieras.
 
+<details>
+<summary><b>Firefox (o cualquier navegador) con Violentmonkey, sin usar la consola</b></summary>
+<br>
+
+[Violentmonkey](https://violentmonkey.github.io/) es una extensión que ejecuta scripts en las páginas que tú elijas. Con ella, Spygram se abre solo cada vez que entras en Instagram.
+
+1. Instala Violentmonkey desde la tienda de extensiones de tu navegador.
+2. Abre su panel y crea un script nuevo con el botón **+**.
+3. Borra lo que trae y pega este encabezado:
+
+   ```js
+   // ==UserScript==
+   // @name         Spygram
+   // @namespace    https://github.com/Panditax727/Spygram
+   // @version      1.2
+   // @description  Descubre quién no te sigue de vuelta en Instagram
+   // @author       Panditax727
+   // @match        https://www.instagram.com/*
+   // @grant        none
+   // @run-at       document-idle
+   // @noframes
+   // ==/UserScript==
+   ```
+
+4. Debajo, pega todo el contenido de [`spygram.js`](spygram.js) y guarda.
+5. Abre **instagram.com** con tu sesión iniciada. Si no quieres verlo en ese momento, pulsa **Ocultar**. Si aún no habías iniciado sesión, Spygram te avisará: inicia sesión y recarga la página.
+
+Para dejar de usarlo, desactiva el script en Violentmonkey.
+</details>
+
 ## <img src="assets/icons/phone.svg" width="22" height="22" align="top" alt="">&nbsp; Uso en el móvil
 
 <details>
