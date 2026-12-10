@@ -87,12 +87,11 @@ jobs:
 
       - name: Compilar APK
         working-directory: mobile/android
-        env:
-          # La app lo usa para saber que es la copia oficial y que puede actualizarse sola.
-          EXPO_PUBLIC_OFFICIAL_BUILD: '1'
         run: ./gradlew assembleRelease --no-daemon "-PreactNativeArchitectures=armeabi-v7a,arm64-v8a"
         env:
           CI: '1'
+          # La app lo usa para saber que es la copia oficial y que puede actualizarse sola.
+          EXPO_PUBLIC_OFFICIAL_BUILD: '1'
 
       - name: Firmar con la clave de Spygram
         id: sign
