@@ -78,6 +78,16 @@ Funciona en Chrome, Edge, Brave y Firefox.
 4. Abre **instagram.com** en Safari con tu sesión iniciada, abre Marcadores y toca **Spygram**.
 </details>
 
+## <img src="assets/icons/phone.svg" width="22" height="22" align="top" alt="">&nbsp; App para Android
+
+Spygram también existe como app de Android: escanea tu cuenta, guarda el historial y te deja gestionar tus listas desde el teléfono.
+
+1. Entra en **[Releases](https://github.com/Panditax727/Spygram/releases/latest)** desde el móvil.
+2. En *Assets*, descarga **`Spygram-x.y.z.apk`**.
+3. Ábrelo y pulsa **Instalar**. Si Android lo pide, permite «Instalar apps desconocidas» para tu navegador.
+
+Las versiones nuevas se instalan encima de la anterior sin perder tus datos. Requiere Android 7.0 o superior.
+
 ## <img src="assets/icons/download.svg" width="22" height="22" align="top" alt="">&nbsp; Modo sin iniciar sesión
 
 Si no quieres ejecutar nada en tu cuenta, abre [`index.html`](index.html) en el navegador y usa la descarga oficial de tus datos:
