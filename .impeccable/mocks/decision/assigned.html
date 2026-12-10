@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{background:#0E1621;color:#F2F4F7;font-family:Overpass,Roboto,sans-serif}
+.status{height:28px}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 20px 14px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#FF7AA2,#D42F66 55%,#8E1F52)}
+.bar h1{font-size:22px;font-weight:900;letter-spacing:-.02em}
+.bar .acct{margin-left:auto;font-size:13px;color:#9AA6B6}
+.route{margin:0 20px;padding:18px 18px 16px;border:1px solid #233246;border-radius:20px;background:#121D2B}
+.route .top{display:flex;justify-content:space-between;align-items:baseline}
+.route .t{font-size:13px;font-weight:600;color:#9AA6B6;text-transform:uppercase;letter-spacing:.08em}
+.route .when{font-size:13px;color:#9AA6B6}
+.stops{position:relative;margin:16px 0 4px 10px}
+.stops:before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:6px;border-radius:3px;background:#2A3A50}
+.stops:after{content:"";position:absolute;left:9px;top:10px;height:58%;width:6px;border-radius:3px;background:#F2F4F7}
+.stop{position:relative;display:flex;align-items:center;gap:16px;height:34px;padding-left:0}
+.dot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#0E1621;border:5px solid #F2F4F7}
+.stop.todo .dot{border-color:#2A3A50}
+.stop.now .dot{background:#F2F4F7;box-shadow:0 0 0 6px rgba(242,244,247,.15)}
+.stop .n{font-size:15px;font-weight:600}
+.stop.todo .n{color:#6B788A}
+.stop .c{margin-left:auto;font-size:14px;color:#9AA6B6;font-variant-numeric:tabular-nums}
+.go{margin-top:14px;height:52px;border-radius:26px;background:#F2F4F7;color:#0E1621;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 20px 8px}
+.sec h2{font-size:18px;font-weight:800}
+.sec span{font-size:13px;color:#9AA6B6}
+.line{display:flex;align-items:center;gap:14px;height:64px;margin:0 20px;border-bottom:1px solid #1E2A3A}
+.badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#0E1621}
+.lbl{display:flex;flex-direction:column}
+.lbl b{font-size:16px;font-weight:600}
+.lbl i{font-style:normal;font-size:13px;color:#9AA6B6}
+.num{margin-left:auto;font-size:30px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.delta{font-size:12px;font-weight:800;margin-left:6px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:80px;background:#121D2B;border-top:1px solid #1E2A3A;display:flex;justify-content:space-around;align-items:center}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#9AA6B6}
+.nav div i{display:block;width:24px;height:24px;border-radius:6px;border:2px solid #6B788A}
+.nav .on{color:#F2F4F7}
+.nav .on i{width:56px;height:30px;border-radius:15px;border:0;background:#26354A}
+</style></head><body>
+<div class="status"></div>
+<div class="bar"><div class="logo"></div><h1>Spygram</h1><span class="acct">@panditax</span></div>
+<div class="route">
+  <div class="top"><span class="t">Escaneo en curso</span><span class="when">Último: 3 dic</span></div>
+  <div class="stops">
+    <div class="stop"><span class="dot"></span><span class="n">Perfil</span><span class="c">listo</span></div>
+    <div class="stop"><span class="dot"></span><span class="n">Seguidos</span><span class="c">396</span></div>
+    <div class="stop now"><span class="dot"></span><span class="n">Seguidores</span><span class="c">214 / 482</span></div>
+    <div class="stop todo"><span class="dot"></span><span class="n">Comparar</span></div>
+  </div>
+  <div class="go">Detener escaneo</div>
+</div>
+<div class="sec"><h2>Tus líneas</h2><span>vs. escaneo del 3 dic</span></div>
+<div class="line"><span class="badge" style="background:#E5383B">L1</span><span class="lbl"><b>No te siguen</b><i>Sigues y no te siguen</i></span><span class="num">218</span></div>
+<div class="line"><span class="badge" style="background:#F6C026">L2</span><span class="lbl"><b>No sigues</b><i>Te siguen y no los sigues</i></span><span class="num">304</span></div>
+<div class="line"><span class="badge" style="background:#A26BF2">L3</span><span class="lbl"><b>Perdidos</b><i>Te dejaron de seguir</i></span><span class="num">7<span class="delta" style="color:#E5383B">▼</span></span></div>
+<div class="line"><span class="badge" style="background:#2BB673">L4</span><span class="lbl"><b>Nuevos</b><i>Empezaron a seguirte</i></span><span class="num">9<span class="delta" style="color:#2BB673">▲</span></span></div>
+<div class="line"><span class="badge" style="background:#3D7BF7">L5</span><span class="lbl"><b>Lista blanca</b><i>Nunca se tocan</i></span><span class="num">24</span></div>
+<div class="nav"><div class="on"><i></i>Escaneo</div><div><i></i>Listas</div><div><i></i>Incógnito</div><div><i></i>Historial</div><div><i></i>Ajustes</div></div>
+</body></html>
