@@ -31,25 +31,21 @@ Android solo instala una actualización si está firmada con la **misma clave** 
 Sin clave propia, el workflow usa la clave de depuración pública de React Native: funciona, pero cualquiera
 podría firmar con ella una app falsa que se instale encima de Spygram.
 
-Para usar una clave propia:
+Para crear la clave propia y subirla a GitHub, ejecuta desde la raíz del repositorio:
 
-1. Crea la clave (guarda el archivo y las contraseñas en un lugar seguro: si los pierdes, nadie podrá
-   actualizar sin desinstalar primero):
+```powershell
+powershell -ExecutionPolicy Bypass -File mobile\scripts\setup-signing.ps1
+```
 
-   ```powershell
-   keytool -genkeypair -v -keystore spygram-release.keystore -alias spygram -keyalg RSA -keysize 4096 -validity 10000
-   ```
+El script pide la contraseña dos veces, crea la clave en `%USERPROFILE%\spygram-keys\`, comprueba que
+abre con esa contraseña y guarda en GitHub los secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` y `ANDROID_KEY_ALIAS`. Si ya había una clave, la
+renombra a `.old-<fecha>` en vez de borrarla. Necesita el JDK de Eclipse Adoptium y `gh` con sesión iniciada.
 
-2. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**, crea:
+Guarda el archivo de la clave y su contraseña en un lugar seguro: si los pierdes, nadie podrá actualizar sin
+desinstalar primero. Usa una contraseña sin comillas dobles.
 
-   | Secret | Valor |
-   |---|---|
-   | `ANDROID_KEYSTORE_BASE64` | el archivo en base64: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("spygram-release.keystore"))` |
-   | `ANDROID_KEYSTORE_PASSWORD` | contraseña del almacén |
-   | `ANDROID_KEY_ALIAS` | `spygram` |
-   | `ANDROID_KEY_PASSWORD` | contraseña de la clave |
-
-3. **No subas** `spygram-release.keystore` al repositorio (`*.keystore` ya está en `.gitignore`).
+**No subas** `spygram-release.keystore` al repositorio (`*.keystore` ya está en `.gitignore`).
 
 Cambiar de clave obliga a desinstalar una vez la versión anterior (se pierden los escaneos guardados en el
 teléfono), así que conviene configurarla antes de repartir la app.
