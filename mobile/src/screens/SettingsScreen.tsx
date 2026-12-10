@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, Switch, Pressable, Linking, Image } from 'react-native';
-import Constants from 'expo-constants';
+import { View, Text, StyleSheet, Alert, Switch, Pressable, Linking, Image, ActivityIndicator } from 'react-native';
 import { useAuthStore } from '@/state/authStore';
 import { useScanStore } from '@/state/scanStore';
 import { isBiometricAvailable, isLockEnabled, setLockEnabled, authenticate } from '@/auth/appLock';
 import { Screen, Button, Avatar, Icon, IconName, SectionHeader } from '@/components';
 import { palette, spacing, radius, font, fonts } from '@/theme';
+import { useUpdateStore } from '@/state/updateStore';
+import { currentVersion } from '@/services/updater';
 
 const LOGO = require('../../assets/icon.png');
 
 const AUTHOR = 'Panditax727';
 const REPO_URL = 'https://github.com/Panditax727/Spygram';
 const AUTHOR_URL = 'https://github.com/Panditax727';
-const APP_VERSION = Constants.expoConfig?.version || '1.0.0';
+
 
 function LinkRow({ icon, label, sub, url }: { icon: IconName; label: string; sub?: string; url: string }) {
   return (
@@ -150,8 +151,10 @@ export function SettingsScreen() {
             <Text style={styles.brand}>Spygram</Text>
             <Text style={styles.tagline}>Analizador de seguidores de Instagram</Text>
           </View>
-          <Text style={styles.version}>v{APP_VERSION}</Text>
+          <Text style={styles.version}>v{currentVersion()}</Text>
         </View>
+        <View style={styles.divider} />
+        <UpdateRow />
         <View style={styles.divider} />
         <LinkRow icon="person-circle-outline" label={`Creado por ${AUTHOR}`} sub="Ver perfil en GitHub" url={AUTHOR_URL} />
         <LinkRow icon="logo-github" label="Código fuente" sub="github.com/Panditax727/Spygram" url={REPO_URL} />
@@ -165,7 +168,41 @@ export function SettingsScreen() {
   );
 }
 
+function UpdateRow() {
+  const { status, info, error, lastChecked, check, openSheet } = useUpdateStore();
+  const available = !!info && (status === 'available' || status === 'downloading' || status === 'installing' || (status === 'error' && !!info));
+  let sub = 'Busca la última versión publicada en GitHub';
+  if (status === 'checking') sub = 'Buscando…';
+  else if (available && info) sub = `Versión ${info.version} lista para instalar`;
+  else if (status === 'uptodate') sub = `Estás al día${lastChecked ? ` · revisado ${new Date(lastChecked).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
+  else if (status === 'error' && error) sub = error;
+
+  return (
+    <Pressable
+      style={styles.linkRow}
+      android_ripple={{ color: 'rgba(251,241,245,0.08)' }}
+      onPress={() => (available ? openSheet() : check(true))}
+      disabled={status === 'checking'}
+      accessibilityRole="button"
+      accessibilityHint={available ? 'Abre la actualización' : 'Busca una versión nueva'}
+    >
+      <Icon name={available ? 'arrow-down-circle' : 'refresh'} size={22} color={available ? palette.accent : palette.text} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.linkLabel}>{available ? 'Actualización disponible' : 'Buscar actualizaciones'}</Text>
+        <Text style={[styles.linkSub, status === 'error' && { color: palette.warning }]}>{sub}</Text>
+      </View>
+      {status === 'checking' ? (
+        <ActivityIndicator color={palette.textDim} size="small" />
+      ) : available ? (
+        <View style={styles.newBadge}><Text style={styles.newBadgeText}>Nueva</Text></View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  newBadge: { backgroundColor: palette.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  newBadgeText: { color: palette.onAccent, fontFamily: fonts.extrabold, fontSize: font.tiny },
   account: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.sm },
   accountName: { color: palette.text, fontFamily: fonts.extrabold, fontSize: font.h2, includeFontPadding: false },
   accountSub: { color: palette.textDim, fontSize: font.body, marginTop: 2 },

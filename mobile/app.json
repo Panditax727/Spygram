@@ -28,7 +28,8 @@
         "INTERNET",
         "POST_NOTIFICATIONS",
         "USE_BIOMETRIC",
-        "USE_FINGERPRINT"
+        "USE_FINGERPRINT",
+        "REQUEST_INSTALL_PACKAGES"
       ]
     },
     "plugins": [

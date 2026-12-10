@@ -12,6 +12,8 @@ import { useAuthStore } from '@/state/authStore';
 import { useConfigStore } from '@/state/configStore';
 import { useScanStore } from '@/state/scanStore';
 import { loadLatestScan } from '@/services/scanner';
+import { useUpdateStore } from '@/state/updateStore';
+import { UpdateSheet } from '@/components/UpdateSheet';
 import { navTheme, palette } from '@/theme';
 import {
   useFonts,
@@ -36,6 +38,12 @@ export default function App() {
   const setProfile = useAuthStore((s) => s.setProfile);
   const hydrateConfig = useConfigStore((s) => s.hydrate);
   const setResult = useScanStore((s) => s.setResult);
+  const checkUpdate = useUpdateStore((s) => s.check);
+
+  // Busca una versión nueva en GitHub una vez por arranque, ya dentro de la app.
+  useEffect(() => {
+    if (ready && !locked) void checkUpdate();
+  }, [ready, locked, checkUpdate]);
 
   useEffect(() => {
     (async () => {
@@ -78,6 +86,7 @@ export default function App() {
       <NavigationContainer theme={navTheme}>
         <StatusBar style="light" backgroundColor={palette.bg} />
         <RootNavigator />
+        <UpdateSheet />
       </NavigationContainer>
     </SafeAreaProvider>
   );
