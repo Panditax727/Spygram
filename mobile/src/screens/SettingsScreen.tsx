@@ -7,6 +7,9 @@ import { Screen, Button, Avatar, Icon, IconName, SectionHeader } from '@/compone
 import { palette, spacing, radius, font, fonts } from '@/theme';
 import { useUpdateStore } from '@/state/updateStore';
 import { currentVersion } from '@/services/updater';
+import { exportBackup, pickAndImportBackup } from '@/services/backup';
+import { getWhitelist } from '@/db/repositories';
+import { loadLatestScan } from '@/services/scanner';
 
 const LOGO = require('../../assets/icon.png');
 
@@ -143,6 +146,13 @@ export function SettingsScreen() {
         ))}
       </View>
 
+      <SectionHeader title="Copia de seguridad" />
+      <BackupRows />
+      <Text style={styles.note}>
+        Guarda tu lista blanca, tus escaneos y tu registro en un archivo. Úsalo si reinstalas Spygram o cambias de
+        teléfono. La sesión de Instagram no se incluye.
+      </Text>
+
       <SectionHeader title="Acerca de" />
       <View style={styles.group}>
         <View style={styles.brandRow}>
@@ -165,6 +175,77 @@ export function SettingsScreen() {
         «Instagram» es una marca registrada de Meta Platforms, Inc. Úsalo bajo tu responsabilidad.
       </Text>
     </Screen>
+  );
+}
+
+function ActionRow({ icon, label, sub, busy, onPress }: { icon: IconName; label: string; sub: string; busy: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      style={styles.linkRow}
+      android_ripple={{ color: 'rgba(251,241,245,0.08)' }}
+      onPress={onPress}
+      disabled={busy}
+      accessibilityRole="button"
+      accessibilityState={{ busy }}
+    >
+      <Icon name={icon} size={22} color={palette.text} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.linkLabel}>{label}</Text>
+        <Text style={styles.linkSub}>{sub}</Text>
+      </View>
+      {busy && <ActivityIndicator color={palette.textDim} size="small" />}
+    </Pressable>
+  );
+}
+
+function BackupRows() {
+  const session = useAuthStore((s) => s.session);
+  const setWhitelist = useScanStore((s) => s.setWhitelist);
+  const setResult = useScanStore((s) => s.setResult);
+  const [busy, setBusy] = useState<'export' | 'import' | null>(null);
+
+  const doExport = async () => {
+    setBusy('export');
+    try {
+      const name = await exportBackup();
+      if (name) Alert.alert('Copia guardada', `Se guardó «${name}» en la carpeta que elegiste.`);
+    } catch (e: any) {
+      Alert.alert('No se pudo guardar la copia', e?.message ?? 'Inténtalo de nuevo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const doImport = async () => {
+    setBusy('import');
+    try {
+      const sum = await pickAndImportBackup();
+      if (!sum) return;
+      if (session) {
+        setWhitelist(await getWhitelist(session.ds_user_id));
+        const last = await loadLatestScan(session.ds_user_id);
+        if (last) setResult(last);
+      }
+      const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+      Alert.alert(
+        'Copia importada',
+        sum.whitelist + sum.snapshots + sum.unfollows === 0
+          ? 'Ya tenías todos los datos de esta copia.'
+          : `Se añadieron ${n(sum.snapshots, 'escaneo', 'escaneos')}, ${n(sum.whitelist, 'cuenta', 'cuentas')} a la lista blanca y ${n(sum.unfollows, 'unfollow', 'unfollows')} al registro.`
+      );
+    } catch (e: any) {
+      Alert.alert('No se pudo importar', e?.message ?? 'Inténtalo de nuevo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <View style={styles.group}>
+      <ActionRow icon="save-outline" label="Exportar copia" sub="Elige una carpeta, por ejemplo Descargas" busy={busy === 'export'} onPress={doExport} />
+      <View style={styles.divider} />
+      <ActionRow icon="folder-open-outline" label="Importar copia" sub="Añade los datos sin borrar los actuales" busy={busy === 'import'} onPress={doImport} />
+    </View>
   );
 }
 
@@ -240,6 +321,7 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56 },
   linkLabel: { color: palette.text, fontFamily: fonts.semibold, fontSize: font.body },
   linkSub: { color: palette.textDim, fontSize: font.small, marginTop: 1 },
+  note: { color: palette.textDim, fontSize: font.small, lineHeight: 18, marginTop: spacing.sm, paddingHorizontal: spacing.xs },
   legal: {
     marginTop: spacing.xl, color: palette.textFaint,
     fontSize: font.tiny, lineHeight: 17, textAlign: 'center',
