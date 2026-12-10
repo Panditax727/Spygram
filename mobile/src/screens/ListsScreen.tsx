@@ -244,7 +244,7 @@ export function ListsScreen() {
           <Icon name="information-circle-outline" size={16} color={palette.textDim} />
           <Text style={styles.hintText}>
             {canSelect
-              ? 'Toca para seleccionar · mantén pulsado para ver el perfil · ☆ protege la cuenta'
+              ? 'Toca un perfil para verlo en Instagram · marca la casilla para dejar de seguir'
               : 'Toca para ver el perfil · ☆ añade a la lista blanca'}
           </Text>
         </View>
@@ -380,22 +380,29 @@ interface RowProps {
 const UserRow = memo(function UserRow({
   user, selectable, selected, starred, onToggle, onStar,
 }: RowProps) {
+  // Como en la primera versión: tocar el perfil siempre abre Instagram; la casilla es solo para marcar.
   const open = () => Linking.openURL(`https://www.instagram.com/${user.username}/`);
   return (
     <Pressable
-      onPress={selectable ? onToggle : open}
-      onLongPress={open}
+      onPress={open}
+      onLongPress={selectable ? onToggle : undefined}
       android_ripple={{ color: 'rgba(251,241,245,0.08)' }}
-      accessibilityRole={selectable ? 'checkbox' : 'link'}
-      accessibilityState={selectable ? { checked: selected } : undefined}
+      accessibilityRole="link"
       accessibilityLabel={`@${user.username}${user.fullName ? ', ' + user.fullName : ''}${user.verified ? ', verificada' : ''}${user.private ? ', privada' : ''}`}
-      accessibilityHint={selectable ? 'Mantén pulsado para abrir el perfil' : 'Abre el perfil en Instagram'}
+      accessibilityHint="Abre el perfil en Instagram"
       style={[styles.rowItem, selected && styles.rowSelected]}
     >
       {selectable && (
-        <View style={[styles.check, selected && styles.checkOn]}>
+        <Pressable
+          onPress={onToggle}
+          hitSlop={{ top: 14, bottom: 14, left: 14, right: 8 }}
+          style={[styles.check, selected && styles.checkOn]}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: selected }}
+          accessibilityLabel={`Marcar a @${user.username} para dejar de seguir`}
+        >
           {selected && <Icon name="checkmark" size={16} color={palette.onAccent} />}
-        </View>
+        </Pressable>
       )}
       <Avatar uri={user.pic} seed={user.username} size={40} />
       <View style={styles.who}>

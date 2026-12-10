@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, ScrollView, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateStore } from '@/state/updateStore';
-import { currentVersion, formatSize } from '@/services/updater';
+import { currentVersion, formatSize, isOfficialBuild } from '@/services/updater';
 import { palette, spacing, radius, font, fonts } from '@/theme';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -64,6 +64,17 @@ export function UpdateSheet() {
           </View>
         )}
 
+        {!isOfficialBuild && (
+          <View style={styles.errorBox}>
+            <Icon name="information-circle" size={18} color={palette.warning} />
+            <Text style={styles.errorText}>
+              Esta copia de Spygram no se instaló desde GitHub, así que Android no dejará actualizarla
+              encima. Desinstálala e instala la versión de GitHub. Se borrarán tu sesión, tu historial y tu
+              lista blanca; las próximas actualizaciones ya se harán desde aquí.
+            </Text>
+          </View>
+        )}
+
         {status === 'installing' && (
           <Text style={styles.note}>
             Se abrió el instalador de Android. Si te pide permiso para «instalar apps desconocidas», actívalo para
@@ -83,11 +94,15 @@ export function UpdateSheet() {
             <Button label="Cancelar descarga" variant="secondary" icon="close" onPress={cancel} />
           ) : (
             <>
-              <Button
-                label={status === 'installing' || status === 'error' ? 'Volver a intentar' : 'Actualizar ahora'}
-                icon="download-outline"
-                onPress={install}
-              />
+              {isOfficialBuild ? (
+                <Button
+                  label={status === 'installing' || status === 'error' ? 'Volver a intentar' : 'Actualizar ahora'}
+                  icon="download-outline"
+                  onPress={install}
+                />
+              ) : (
+                <Button label="Abrir la descarga en GitHub" icon="open-outline" onPress={() => Linking.openURL(info.pageUrl)} />
+              )}
               <View style={styles.row}>
                 <Pressable onPress={later} style={styles.link} accessibilityRole="button">
                   <Text style={styles.linkText}>Más tarde</Text>

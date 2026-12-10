@@ -10,6 +10,7 @@ import { InstagramClient } from '@/api/client';
 import { runScan } from '@/services/scanner';
 import { fetchCurrentUser, FullProfile } from '@/api/instagram';
 import { getWhitelist } from '@/db/repositories';
+import { prefetchAvatars } from '@/services/avatars';
 import { toFriendlyError } from '@/utils/errors';
 import { confirmAlert } from '@/utils/confirm';
 import {
@@ -119,6 +120,8 @@ export function HomeScreen() {
         { scanFollowing: config.scanFollowing, scanFollowers: config.scanFollowers }
       );
       setResult(res);
+      // Guarda las fotos ahora, mientras sus enlaces de Instagram siguen vigentes.
+      void prefetchAvatars([res.following, res.followers, res.lost, res.new]);
       // Conteos reales del escaneo (más fiables que los del endpoint de perfil).
       if (me) {
         setProfile({
@@ -171,6 +174,10 @@ export function HomeScreen() {
   // Estaciones del recorrido. Mientras escanea, la actual sigue la fase;
   // en reposo, el último escaneo se muestra como recorrido completo.
   const PHASE_INDEX: Record<string, number> = { idle: 0, following: 1, followers: 2, comparing: 3 };
+  // Igual que en Listas: solo cuentan las cuentas de la lista blanca que todavía sigues.
+  const whitelistCount = progress
+    ? progress.following.filter((u) => whitelist.has(u.username)).length
+    : whitelist.size;
   const current = scanning ? (PHASE_INDEX[phase] ?? 0) : progress ? 4 : -1;
   const stops: Stop[] = [
     { key: 'perfil', label: 'Perfil', detail: scanning ? (current > 0 ? 'listo' : 'leyendo…') : profile ? `@${profile.username}` : undefined },
@@ -237,9 +244,10 @@ export function HomeScreen() {
           <RouteTracker stops={stops} current={current} />
 
           {scanning ? (
-            <Button label="Detener escaneo" variant="secondary" icon="stop" onPress={stop} style={styles.routeBtn} />
+            <Button key="stop" label="Detener escaneo" variant="secondary" icon="stop" onPress={stop} style={styles.routeBtn} />
           ) : (
             <Button
+              key="scan"
               label={progress ? 'Escanear de nuevo' : 'Escanear ahora'}
               icon="scan"
               onPress={scan}
@@ -270,7 +278,7 @@ export function HomeScreen() {
               delta={progress.new.length > 0 ? 'up' : undefined}
               onPress={() => openList('new')}
             />
-            <LineRow line="whitelist" count={whitelist.size} onPress={() => openList('wl')} last />
+            <LineRow line="whitelist" count={whitelistCount} onPress={() => openList('wl')} last />
             <Text style={styles.footnote}>
               Toca una lista para ver las cuentas.{!progress.previousDate ? ' Perdidos y Nuevos aparecen a partir del segundo escaneo.' : ''}
             </Text>

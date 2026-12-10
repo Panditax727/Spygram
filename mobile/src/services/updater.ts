@@ -23,6 +23,12 @@ export interface UpdateInfo {
   publishedAt: string;
 }
 
+/**
+ * true en los APK que compila GitHub Actions (firmados con la clave oficial). Una copia compilada en
+ * otro equipo lleva otra firma, y Android rechaza instalar la versión oficial encima de ella.
+ */
+export const isOfficialBuild = process.env.EXPO_PUBLIC_OFFICIAL_BUILD === '1';
+
 /** Versión instalada, leída del propio APK (versionName). */
 export function currentVersion(): string {
   return Application.nativeApplicationVersion || Constants.expoConfig?.version || '0.0.0';
