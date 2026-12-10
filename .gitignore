@@ -1,0 +1,7 @@
+# Claves de firma: nunca al repositorio
+*.keystore
+*.jks
+
+# Capturas y registros locales del proceso de diseño
+.impeccable/review/
+.impeccable/start.out
